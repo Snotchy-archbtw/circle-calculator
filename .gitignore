@@ -1,0 +1,10 @@
+/build/
+/appimage_build/
+/calculate_circle
+/AppDir/usr/bin/
+*.AppImage
+
+# makepkg output
+/src/
+/pkg/
+*.pkg.tar.*

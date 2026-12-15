@@ -1,0 +1,36 @@
+#!/bin/sh
+HERE="$(dirname "$(readlink -f "$0")")"
+
+# Seconds to leave a failed run on screen before the terminal closes.
+# 0 = close immediately. Override with e.g.:  FAIL_DELAY=2 ./Circle_Calculator.AppImage
+FAIL_DELAY="${FAIL_DELAY:-0}"
+export FAIL_DELAY
+
+# Started from a terminal (or with piped input/output)? Just run the program.
+if [ -t 0 ] || [ -t 1 ]; then
+    exec "$HERE/usr/bin/circle_calculator" "$@"
+fi
+
+# Started from a file manager (no terminal attached): reopen this AppRun inside a
+# terminal. The wrapper below runs there: after a successful run it waits for
+# Enter so you can read the result; after a failure it exits straight away,
+# which closes the window. Each terminal must stay in the foreground,
+# otherwise the AppImage unmounts as soon as this script exits.
+WRAP='"$0" "$@"; rc=$?
+if [ "$rc" -eq 0 ]; then
+    printf "\nPress Enter to close..."; read _
+else
+    sleep "${FAIL_DELAY:-0}"
+fi
+exit "$rc"'
+
+if command -v konsole >/dev/null 2>&1; then
+    exec konsole --nofork -e sh -c "$WRAP" "$0" "$@"
+elif command -v gnome-terminal >/dev/null 2>&1; then
+    exec gnome-terminal --wait -- sh -c "$WRAP" "$0" "$@"
+elif command -v xterm >/dev/null 2>&1; then
+    exec xterm -e sh -c "$WRAP" "$0" "$@"
+fi
+
+# No terminal emulator found: run anyway.
+exec "$HERE/usr/bin/circle_calculator" "$@"

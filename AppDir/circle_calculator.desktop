@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Circle Calculator
+Exec=circle_calculator
+Icon=circle_calculator
+Terminal=true
+Categories=Utility;
